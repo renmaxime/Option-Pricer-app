@@ -1,51 +1,55 @@
 import numpy as np
 from scipy.stats import norm
 
-def calculate_d1_d2(S, K, T, r, sigma):
-    """
-    Calculate the d1 and d2 parameters used in the Black-Scholes formula.
 
-    Parameters:
-    S : float : Current stock price
-    K : float : Strike price of the option
-    T : float : Time to expiration in years
-    r : float : Risk-free interest rate (annualized)
-    sigma : float : Volatility of the underlying stock (annualized)
+class EuropeanOption:
+    def __init__(self, S, K, T, r, sigma, option_type='call'):
+        """
+        Initialize the European Option parameters.
+        """
+        self.S= S       # Current stock price
+        self.K= K       # Strike price
+        self.T= T       # Time to expiration in years
+        self.r= r       # Risk-free interest rate (annualized)
+        self.sigma= sigma # Volatility of the underlying stock (annualized)
+        self.option_type= option_type.lower()
 
-    Returns:
-    d1 : float
-    d2 : float
-    """
-    d1= (np.log(S/K)+(r+(sigma**2*0.5)*T))/(sigma*np.sqrt(T))
-    d2 = d1- sigma*np.sqrt(T)
-    return d1, d2
-
-def black_scholes_price(S,K,T,r,sigma, option_type='call'):
-    """
-    Calculate the Black-Scholes price for European call.
-    """
-    d1,d2= calculate_d1_d2(S,K,T,r,sigma)
-    if option_type == 'call':
-        price = S * norm.cdf(d1) - K * np.exp(-r * T) * norm.cdf(d2)
+    def _d1_d2(self):
+        """
+        Calculate the d1 and d2 parameters used in the Black-Scholes formula.
+        """
+        d1= (np.log(self.S/self.K)+(self.r+(self.sigma**2*0.5)*self.T))/(self.sigma*np.sqrt(self.T))
+        d2 = d1- self.sigma*np.sqrt(self.T)
+        return d1, d2
     
-    elif option_type == 'put':
-        price = K * np.exp(-r * T) * norm.cdf(-d2) - S * norm.cdf(-d1)
-    else:
-        raise ValueError("option_type must be 'call' or 'put'")
-    return price
+    def price(self):
+        """
+        Calculate the Black-Scholes price for the European option.
+        """
+        d1,d2= self._d1_d2()
+
+        if self.option_type == 'call':
+            price = self.S * norm.cdf(d1) - self.K * np.exp(-self.r * self.T) * norm.cdf(d2)
+        
+        elif self.option_type == 'put':
+            price = self.K * np.exp(-self.r * self.T) * norm.cdf(-d2) - self.S * norm.cdf(-d1)
+
+        else:
+            raise ValueError("option_type must be 'call' or 'put'")
+        return price
 
 if __name__ == "__main__":
-    # Example usage
-    S = 100  # Current stock price
-    K = 100  # Strike price
-    T = 1    # Time to expiration in years
-    r = 0.05 # Risk-free interest rate
-    sigma = 0.2 # Volatility
+    """Example usage of the EuropeanOption class."""
+    my_call = EuropeanOption(S=100, K=100, T=1, r=0.05, sigma=0.2, option_type='call')
 
-    call_price = black_scholes_price(S, K, T, r, sigma, option_type='call')
-    put_price = black_scholes_price(S, K, T, r, sigma, option_type='put')
-
-    print(f"Prix de l'action : {S}")
-    print(f"Call Option Price: {call_price:.2f}")
-    print(f"Put Option Price: {put_price:.2f}")
+    prix = my_call.price()
     
+    print(f"Prix de l'action : {my_call.S}")
+    print(f"Prix du Call     : {prix:.2f}")
+
+
+
+
+
+
+
